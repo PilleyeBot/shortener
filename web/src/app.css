@@ -470,6 +470,48 @@ code {
 .grid-table td .toolbar {
   flex-wrap: nowrap;
 }
+/*
+ * Link title and destination share one width that steps with Tailwind breakpoints.
+ * Root font is 14px: --spacing(40)=140px, 3xs=224px, 2xs=252px, sm=336px; media
+ * queries use the browser's 16px rem. Below lg the table overflows, so it is a hard
+ * cap. From lg the table fits, so it becomes the column's floor and the text fills
+ * whatever the column gets: width 0 keeps labels out of the intrinsic column size,
+ * min-width 100% then fills it, and the address shrinks so spare width goes here.
+ */
+.links-table {
+  --identity-max: --spacing(40);
+  @variant sm {
+    --identity-max: var(--container-3xs);
+  }
+  @variant lg {
+    --identity-max: var(--container-2xs);
+  }
+  @variant xl {
+    --identity-max: var(--container-sm);
+  }
+}
+.links-table td.frozen-identity > :is(strong, .truncate) {
+  display: block;
+  max-width: var(--identity-max);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  @variant lg {
+    width: 0;
+    min-width: 100%;
+    max-width: none;
+  }
+}
+.links-table th.frozen-identity {
+  @variant lg {
+    min-width: var(--identity-max);
+  }
+}
+.links-table .address-cell {
+  @variant lg {
+    width: 1%;
+  }
+}
 .focused-dialog .box-frame {
   padding: 0;
   border: 0;
@@ -477,7 +519,7 @@ code {
 .focused-dialog .toolbar:has(> .btn-primary) {
   justify-content: flex-end;
 }
-@media (max-width: 600px) {
+@variant max-sm {
   .date-toolbar .field {
     width: 112px;
   }
@@ -498,9 +540,6 @@ code {
   .grid-table th.frozen-identity {
     z-index: 2;
     background: var(--dl-bg);
-  }
-  .grid-table td.frozen-identity .truncate {
-    max-width: 160px;
   }
   .grid-table td.frozen-identity > strong {
     display: block;
@@ -535,7 +574,7 @@ code {
 .passkey-row .field {
   width: min(320px, 100%);
 }
-@media (max-width: 600px) {
+@variant max-sm {
   .management-page .form-grid {
     grid-template-columns: minmax(0, 1fr);
   }

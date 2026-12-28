@@ -187,7 +187,7 @@
           </div>
         </div>{/if}
     {:else}<div class="table-scroll">
-        <table class="grid-table">
+        <table class="grid-table links-table">
           <thead
             ><tr
               >{#if mode === "manage"}<th class="selection-cell"
@@ -202,7 +202,7 @@
                     onchange={(event) =>
                       onselectall(event.currentTarget.checked)}
                   /></th
-                >{/if}<th class="frozen-identity">Link / destination</th><th
+                >{/if}<th class="frozen-identity">Link / destination</th><th class="address-cell"
                 >Short address</th
               ><th class="compact-cell">Clicks</th><th class="compact-cell"
                 >Status</th
@@ -221,7 +221,7 @@
                     /></td
                   >{/if}<td class="frozen-identity"
                   ><strong title={row.label}>{row.label}</strong>
-                  <div class="muted max-w-72 truncate" title={row.destination}>
+                  <div class="muted truncate" title={row.destination}>
                     {row.destination}
                   </div></td
                 ><td
