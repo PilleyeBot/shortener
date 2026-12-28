@@ -83,7 +83,7 @@ policy and metadata. The extension never collects background browsing history.
 5. `amo-metadata.json` -> `version.approval_notes` contains runnable private
    reviewer instructions. The extension source archive includes
    `extension/reviewer-compose.yaml`, which pulls the immutable public server
-   image for revision `a1e6195e0e4a6d4a1501a6fd2fe4375f752cd03d`. It exposes only
+   image for revision `272b8a9bfc558e7fda691908401093e0a5292db6`. It exposes only
    loopback port 80 (service) and 8025 (Mailpit), explicitly admits internal
    plaintext SMTP and generates no shared credentials. Port 80 intentionally
    matches the hostname-only short-address contract: `HostName::parse` discards
@@ -450,7 +450,7 @@ The complete tested setup is preserved here; AMO receives only the concise point
 
 Shortener Companion is a client for a self-hosted service, not a developer-operated shortening service. No hosted demo or shared login/token is supplied. Reviewers can create their own local instance and account.
 
-SERVER SETUP: From the attached source archive root, use Docker with Compose and OpenSSL on a native amd64/arm64 machine. The source archive does not contain the server sources: the included local-only extension/reviewer-compose.yaml pulls the immutable image ghcr.io/pilleyebot/shortener@sha256:77b47988296ee9dca25f3f4deba84e4fd7064922d8823ca4e6b73a5597266d6a (public server revision a1e6195e0e4a6d4a1501a6fd2fe4375f752cd03d). Free local port 80 and port 8025 first; Docker must be allowed to bind loopback port 80. This keeps the service origin and emitted short URLs at http://localhost with no missing port. No Rust or server build is required.
+SERVER SETUP: From the attached source archive root, use Docker with Compose and OpenSSL on a native amd64/arm64 machine. The source archive does not contain the server sources: the included local-only extension/reviewer-compose.yaml pulls the immutable image ghcr.io/pilleyebot/shortener@sha256:e8261a5baad5b2e6ed2f150f93e36e4100eed2225b4f126446b90189b06df55c (public server revision 272b8a9bfc558e7fda691908401093e0a5292db6). Free local port 80 and port 8025 first; Docker must be allowed to bind loopback port 80. This keeps the service origin and emitted short URLs at http://localhost with no missing port. No Rust or server build is required.
 
 ```sh
 export ADMIN_TOKEN="$(openssl rand -hex 32)"
@@ -471,11 +471,11 @@ REVIEW: Open an ordinary HTTP(S) page (not about:, an AMO page or another protec
 
 CLEANUP: Forget settings removes local credentials and host access, not server tokens/links. Use Account -> Access tokens -> Revoke for the review token. Run docker compose -f extension/reviewer-compose.yaml down to stop the local instance; do not add -v unless deliberately deleting this disposable instance's saved data.
 
-SERVER SOURCE: Public source and README are at https://github.com/PilleyeBot/shortener/tree/a1e6195e0e4a6d4a1501a6fd2fe4375f752cd03d . For optional inspection in a separate directory:
+SERVER SOURCE: Public source and README are at https://github.com/PilleyeBot/shortener/tree/272b8a9bfc558e7fda691908401093e0a5292db6 . For optional inspection in a separate directory:
 ```sh
 git clone https://github.com/PilleyeBot/shortener.git shortener-review
 cd shortener-review
-git checkout --detach a1e6195e0e4a6d4a1501a6fd2fe4375f752cd03d
+git checkout --detach 272b8a9bfc558e7fda691908401093e0a5292db6
 ```
 Run that checkout command inside shortener-review. This full server checkout is separate from the extension-only archive and not required to run its immutable image.
 

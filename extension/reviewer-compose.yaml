@@ -1,8 +1,8 @@
 # Local disposable reviewer instance, pinned to the public server source revision
-# a1e6195e0e4a6d4a1501a6fd2fe4375f752cd03d. No developer-operated service.
+# 272b8a9bfc558e7fda691908401093e0a5292db6. No developer-operated service.
 services:
   app:
-    image: ghcr.io/pilleyebot/shortener@sha256:77b47988296ee9dca25f3f4deba84e4fd7064922d8823ca4e6b73a5597266d6a
+    image: ghcr.io/pilleyebot/shortener@sha256:e8261a5baad5b2e6ed2f150f93e36e4100eed2225b4f126446b90189b06df55c
     ports: ["127.0.0.1:80:3000"]
     environment:
       APP_ORIGIN: http://localhost

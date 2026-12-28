@@ -25,7 +25,7 @@ test("private reviewer notes give pinned self-hosted setup, not nonexistent host
   const fullInstructions = await readFile(new URL("../FIREFOX-PUBLICATION.md",import.meta.url),"utf8");
   for (const text of [
     "git clone https://github.com/PilleyeBot/shortener.git",
-    "git checkout --detach a1e6195e0e4a6d4a1501a6fd2fe4375f752cd03d",
+    "git checkout --detach 272b8a9bfc558e7fda691908401093e0a5292db6",
     'export ADMIN_TOKEN="$(openssl rand -hex 32)"',
     'export ANALYTICS_SECRET="$(openssl rand -hex 32)"',
     "docker compose -f extension/reviewer-compose.yaml config --quiet",

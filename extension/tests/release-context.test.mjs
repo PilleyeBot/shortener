@@ -62,8 +62,8 @@ test("real release context binds ancestry, package/lock/ZIP versions, credential
       schema: 1, stage: "complete", sourceSha: receipt.sourceSha,
       artifactSha256: hash, runId: "123", runAttempt: "1",
       sourceArchiveSha256: createHash("sha256").update("test source archive").digest("hex"),
-      image: "ghcr.io/pilleyebot/shortener@sha256:77b47988296ee9dca25f3f4deba84e4fd7064922d8823ca4e6b73a5597266d6a",
-      serverSha: "a1e6195e0e4a6d4a1501a6fd2fe4375f752cd03d",
+      image: "ghcr.io/pilleyebot/shortener@sha256:e8261a5baad5b2e6ed2f150f93e36e4100eed2225b4f126446b90189b06df55c",
+      serverSha: "272b8a9bfc558e7fda691908401093e0a5292db6",
       checks: Object.fromEntries(["immutable-server-image", "admin-create-account", "mailpit-magic-link-signin", "account-create-only-token", "production-extension-request", "emitted-short-url-redirect", "token-revocation", "owned-cleanup"].map(k => [k, "passed"])),
     };
     put("dist/native/reviewer-smoke.json", reviewerReceipt);

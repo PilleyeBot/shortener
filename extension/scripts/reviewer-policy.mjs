@@ -1,5 +1,5 @@
-export const reviewerImage = "ghcr.io/pilleyebot/shortener@sha256:77b47988296ee9dca25f3f4deba84e4fd7064922d8823ca4e6b73a5597266d6a";
-export const reviewerServerSha = "a1e6195e0e4a6d4a1501a6fd2fe4375f752cd03d";
+export const reviewerImage = "ghcr.io/pilleyebot/shortener@sha256:e8261a5baad5b2e6ed2f150f93e36e4100eed2225b4f126446b90189b06df55c";
+export const reviewerServerSha = "272b8a9bfc558e7fda691908401093e0a5292db6";
 export const reviewerChecks = ["immutable-server-image", "admin-create-account", "mailpit-magic-link-signin", "account-create-only-token", "production-extension-request", "emitted-short-url-redirect", "token-revocation", "owned-cleanup"];
 export function verifyReviewerSmoke(receipt, expected) {
   return Boolean(receipt && receipt.schema === 1 && receipt.stage === "complete" &&
