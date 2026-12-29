@@ -5,7 +5,7 @@ published by a local build. Mozilla validation, review and listing approval are
 separate from upload; a successful workflow is not proof of public availability.
 Chrome and Safari publication are deliberately not implemented here.
 
-The current candidate is **0.1.8**, with stable GUID
+The current candidate is **0.1.9**, with stable GUID
 `shortener-companion-v2@shortener.invalid`, for the explicitly approved replacement
 Mozilla publisher account. The public display name remains **Aditya**. The owner
 has replaced the protected environment credentials; no credential values are
@@ -15,9 +15,11 @@ This is a **new listing**, not an account transfer or an update path for existin
 installations. Do not reuse the deleted GUID or recreate/move any old release tag.
 The new transaction still requires authenticated publisher/GUID/version preflight,
 same-run native and reviewer acceptance, attempt 1, and the developer-disabled hold.
-The main-only harness repair passed hosted verification and native acceptance.
-This fresh candidate requires its own reviewed tag and same-run receipts; no
-failed release tag is retried or moved.
+**0.1.8** is the current public listed version. **0.1.9** follows the repository
+move: the reviewer fixture now pins this repository's own public server image
+(`ghcr.io/pilleyebot/shortener`, revision `272b8a9bfc558e7fda691908401093e0a5292db6`),
+verified by hosted verification and native acceptance on main. This fresh candidate
+requires its own reviewed tag and same-run receipts; no existing tag is retried or moved.
 
 ## Reproduce from source
 
@@ -320,10 +322,12 @@ main-only repair at `12e006ff45bdd5f7ccf45f3b900dd74f32db1402` passed hosted
 verification and native acceptance, including the real self-hosted reviewer setup
 and headed Firefox, in run
 https://github.com/PilleyeBot/shortener/actions/runs/44406195313 . That successful
-main run establishes the repair, not acceptance of new release bytes. The current
-candidate **0.1.8** requires a parent-reviewed `extension-v0.1.8` tag and fresh
+main run establishes the repair, not acceptance of new release bytes. **0.1.8**
+is already public on AMO; its tag is never resubmitted. The current
+candidate **0.1.9** requires a parent-reviewed `extension-v0.1.9` tag and fresh
 same-run native/reviewer receipts with attempt-one admission.
-The failed 0.1.5, 0.1.6 and 0.1.7 tags remain immutable; do not rerun or move them.
+The failed 0.1.5, 0.1.6 and 0.1.7 tags and the released 0.1.8 tag remain
+immutable; do not rerun or move them.
 The deleted GUID is permanently reserved; there is no old-install update path.
 These observations are not global absence
 proof: the normal authenticated publisher/GUID/version preflight remains mandatory.
