@@ -5,13 +5,13 @@ import { readFile } from "node:fs/promises";
 const metadata = JSON.parse(await readFile(new URL("../amo-metadata.json", import.meta.url), "utf8"));
 const pkg = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
 
-test("first listed submission explicitly supplies AMO v5 localized name and per-application categories", async () => {
+test("listed update explicitly supplies AMO v5 localized name and per-application categories", async () => {
   assert.deepEqual(metadata.name, { "en-US": "Shortener Companion" });
   assert.deepEqual(metadata.categories, { firefox: ["other"], android: ["other"] });
   assert.ok(metadata.summary["en-US"]);
   assert.ok(metadata.description["en-US"]);
   assert.equal(metadata.privacy_policy, undefined);
-  assert.equal(metadata.is_disabled, true);
+  assert.equal("is_disabled" in metadata, false, "updates must not hide or toggle the live listing");
   assert.match(await readFile(new URL("../listing/privacy-policy.txt", import.meta.url), "utf8"), /The extension developer receives no data or telemetry/);
   assert.equal(metadata.version.license, "all-rights-reserved");
 });

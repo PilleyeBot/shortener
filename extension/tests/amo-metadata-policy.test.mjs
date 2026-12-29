@@ -29,7 +29,7 @@ test("current checked-in approval_notes must pass actual provider length admissi
 test("metadata admission runs before publisher reads/CLI and in the secret-free verify job",()=>{
   const entry=readFileSync(new URL("../scripts/submit-firefox.mjs",import.meta.url),"utf8");
   const call=entry.indexOf("validateAmoMetadata(metadata)");assert.ok(call>0);
-  assert.ok(call<entry.indexOf("await assertFreshListing"));
+  assert.ok(call<entry.indexOf("await assertListingUpdate"));
   assert.ok(call<entry.indexOf("await runWebExtSign"));
   const workflow=readFileSync(new URL("../../.github/workflows/firefox.yml",import.meta.url),"utf8");
   assert.match(workflow,/run: node scripts\/check-amo-metadata\.mjs && npm run check && npm test/);

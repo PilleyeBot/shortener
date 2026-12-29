@@ -19,14 +19,22 @@ test("release delegates writes to the pinned official CLI with explicit listed/s
   assert.equal(args.includes("--api-secret"), false);
 });
 
-test("release preflight refuses existing GUID/version or wrong publisher before CLI delegation", async () => {
-  assert.equal(typeof implementation.assertFreshListing,"function");
-  for (const block of ["publisher","version","guid"]) {
-    const calls=[];
-    const get=async path=>{calls.push(path); if(path==="accounts/profile/")return{id:7,display_name:block==="publisher"?"Other":"Aditya"};return path.includes("versions/")?(block==="version"?{}:null):(block==="guid"?{}:null);};
-    await assert.rejects(()=>implementation.assertFreshListing(get,{guid,version:"0.1.2"}));
+test("update preflight requires the exact owned listing and an unused version before CLI delegation", async () => {
+  assert.equal(typeof implementation.assertListingUpdate,"function");
+  const owned={guid,is_disabled:false,authors:[{id:7,name:"Aditya"}]};
+  const scenario=block=>async path=>{
+    if(path==="accounts/profile/")return{id:7,display_name:block==="publisher"?"Other":"Aditya"};
+    if(path.includes("versions/"))return block==="version"?{version:"0.1.2"}:null;
+    const variants={missing:null,identity:{...owned,guid:"other@example.invalid"},owner:{...owned,authors:[{id:8,name:"Aditya"}]},schema:{...owned,authors:"x"},state:{...owned,is_disabled:"x"}};
+    return block in variants?variants[block]:owned;
+  };
+  for (const [block,message] of [["publisher",/publisher admission/],["missing",/GUID absent/],["identity",/identity mismatch/],["owner",/ownership mismatch/],["schema",/add-on schema/],["state",/add-on state/],["version",/Version exists/]]) {
+    const calls=[];const get=scenario(block);
+    await assert.rejects(()=>implementation.assertListingUpdate(async path=>{calls.push(path);return get(path);},{guid,version:"0.1.2"}),message);
     assert.ok(calls.length<=3);
   }
+  for (const listingDisabled of [false,true])
+    assert.deepEqual(await implementation.assertListingUpdate(async path=>path==="accounts/profile/"?{id:7,display_name:"Aditya"}:path.includes("versions/")?null:{...owned,is_disabled:listingDisabled},{guid,version:"0.1.2"}),{publisherId:7,listingDisabled});
 });
 
 test("CLI environment excludes injected configuration, node hooks, proxies and verbosity",()=>{
@@ -43,12 +51,14 @@ test("official failure diagnostics retain stage, field paths and known error cod
   assert.doesNotMatch(JSON.stringify(report),/private@|secret-value|private-jwt|JWT/);
 });
 
-test("held readback requires owner, exact listed version and attached source; no enabling write exists",async()=>{
-  const addon={guid,is_disabled:true,authors:[{id:7,name:"Aditya"}]};
+test("submitted readback requires unchanged visibility, owner, exact listed version and attached source",async()=>{
+  const addon={guid,is_disabled:false,authors:[{id:7,name:"Aditya"}]};
   const version={version:"0.1.2",channel:"listed",source:"https://addons.mozilla.org/source.zip"};
-  await implementation.assertHeldSubmission(async path=>path.includes("versions/")?version:addon,{guid,version:"0.1.2",publisherId:7});
-  for(const [a,v] of [[{...addon,is_disabled:false},version],[addon,{...version,source:""}],[{...addon,authors:[]},version],[addon,{...version,version:"0.1.1"}]])
-    await assert.rejects(()=>implementation.assertHeldSubmission(async path=>path.includes("versions/")?v:a,{guid,version:"0.1.2",publisherId:7}));
+  const expected={guid,version:"0.1.2",publisherId:7,listingDisabled:false};
+  await implementation.assertSubmittedUpdate(async path=>path.includes("versions/")?version:addon,expected);
+  await implementation.assertSubmittedUpdate(async path=>path.includes("versions/")?version:{...addon,is_disabled:true},{...expected,listingDisabled:true});
+  for(const [a,v] of [[{...addon,is_disabled:true},version],[addon,{...version,source:""}],[{...addon,authors:[]},version],[addon,{...version,version:"0.1.1"}],[addon,{...version,channel:"unlisted"}]])
+    await assert.rejects(()=>implementation.assertSubmittedUpdate(async path=>path.includes("versions/")?v:a,expected),/submitted listing\/source readback/);
 });
 
 test("truncated, malformed and credential-shaped CLI text never becomes public diagnostics",()=>{
@@ -88,7 +98,7 @@ test("source tree must exactly match the native-receipt ZIP and reject cached up
 
 for(const fail of ["none","submission","validation","source","approval-max-minus","approval-max","approval-max-plus"]) test(`actual pinned CLI against loopback contract fixture: ${fail}`,{timeout:30000},async()=>{
   const metadata=JSON.parse(await readFile(join(root,"amo-metadata.json"),"utf8"));
-  assert.equal(metadata.is_disabled,true,"official metadata must hold listing until Developer Hub privacy/media completion");
+  assert.equal("is_disabled" in metadata,false,"update metadata must never change live listing visibility");
   assert.equal(metadata.privacy_policy,undefined,"unsupported policy must live in explicit manual-completion asset");
   const dir=await fixture();const calls=[];const errors=[];let uploaded;
   const boundary={"approval-max-minus":2999,"approval-max":3000,"approval-max-plus":3001}[fail];
@@ -118,7 +128,7 @@ for(const fail of ["none","submission","validation","source","approval-max-minus
         // This is a provider-derived fixture, never a claimed live response.
         if(Array.from(data.version.approval_notes).length>3000){res.writeHead(400);res.end(JSON.stringify({version:{approval_notes:["Ensure this field has no more than 3000 characters."]}}));}
         else if(fail==="submission"){res.writeHead(400);res.end(JSON.stringify({categories:{firefox:[{code:"invalid_choice",message:"Select a valid choice. private@example.invalid fixture-secret"}]}}));}
-        else{res.end(JSON.stringify({guid,is_disabled:true,version:{id:17,edit_url:"https://addons.mozilla.org/developers/"}}));}
+        else{res.end(JSON.stringify({guid,is_disabled:false,version:{id:17,edit_url:"https://addons.mozilla.org/developers/"}}));}
       }else if(req.method==="PATCH"&&path===`/api/v5/addons/addon/${guid}/versions/17/`){
         const form=await new Request("http://127.0.0.1",{method:"PATCH",headers:req.headers,body:bytes}).formData();
         assert.deepEqual(Buffer.from(await form.get("source").arrayBuffer()),await readFile(join(dir,"dist/firefox-source.zip")));
@@ -153,7 +163,7 @@ for(const fail of ["none","submission","validation","source","approval-max-minus
 
 test("deleted legacy GUID is rejected before authenticated publisher IO", async () => {
   const calls = [];
-  await assert.rejects(() => implementation.assertFreshListing(async path => {
+  await assert.rejects(() => implementation.assertListingUpdate(async path => {
     calls.push(path);
     return path === "accounts/profile/" ? { id: 7, display_name: "Aditya" } : null;
   }, { guid: "shortener-companion@shortener.invalid", version: "0.1.5" }), /stable GUID/);

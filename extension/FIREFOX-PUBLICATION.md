@@ -5,21 +5,30 @@ published by a local build. Mozilla validation, review and listing approval are
 separate from upload; a successful workflow is not proof of public availability.
 Chrome and Safari publication are deliberately not implemented here.
 
-The current candidate is **0.1.9**, with stable GUID
+The current candidate is **0.1.10**, with stable GUID
 `shortener-companion-v2@shortener.invalid`, for the explicitly approved replacement
 Mozilla publisher account. The public display name remains **Aditya**. The owner
 has replaced the protected environment credentials; no credential values are
 retrieved or changed by this release preparation. The old listing was deleted,
 but Mozilla permanently reserves its GUID `shortener-companion@shortener.invalid`.
-This is a **new listing**, not an account transfer or an update path for existing
-installations. Do not reuse the deleted GUID or recreate/move any old release tag.
-The new transaction still requires authenticated publisher/GUID/version preflight,
-same-run native and reviewer acceptance, attempt 1, and the developer-disabled hold.
-**0.1.8** is the current public listed version. **0.1.9** follows the repository
-move: the reviewer fixture now pins this repository's own public server image
+The listing under this GUID already exists, so releases are **listing updates**:
+not an account transfer, and not an update path for installations of the deleted
+GUID. Do not reuse the deleted GUID or recreate/move any old release tag.
+Each update still requires authenticated publisher/GUID/version preflight (the
+exact listing must exist, be owned by Aditya and lack the version), same-run
+native and reviewer acceptance and attempt 1. Updates never change listing
+visibility: CLI metadata carries no `is_disabled`, and the public listing stays
+live while Mozilla reviews the new version.
+**0.1.8** is the current public listed version. After the repository move the
+reviewer fixture pins this repository's own public server image
 (`ghcr.io/pilleyebot/shortener`, revision `272b8a9bfc558e7fda691908401093e0a5292db6`),
-verified by hosted verification and native acceptance on main. This fresh candidate
-requires its own reviewed tag and same-run receipts; no existing tag is retried or moved.
+verified by hosted verification and native acceptance on main. The
+`extension-v0.1.9` run passed verify, native and release admission, then its
+submit job failed after about 20 seconds, before the CLI upload would run. The
+likely cause is the former new-listing preflight, which refused any existing GUID;
+the run's sanitized diagnostic records the exact stage. That tag is immutable and
+not retried. **0.1.10** is the first update-mode candidate and requires its own
+reviewed tag and same-run receipts.
 
 ## Reproduce from source
 
@@ -188,22 +197,26 @@ approved disclosure is preserved in `listing/privacy-policy.txt` above and in th
 source archive. The two approved actual Firefox screenshots, hashes, dimensions
 and captions remain in `listing/{popup.png,settings.png,assets.json}`.
 
-The supported metadata field **is_disabled: true** requests a developer-disabled
-listing through the official CLI itself. A GET-only readback must verify the
-held listing, approved owner, exact listed version and attached source before the
-script reports submitted-developer-disabled. No code enables it. Mozilla can
-begin reviewing during this hold; it is not a delayed-review promise.
+CLI metadata deliberately omits `is_disabled`. The official PUT for an existing
+listing would apply it to the whole add-on, so a hold would hide the live public
+listing for every update. Preflight records the observed listing visibility; a
+GET-only readback must verify the same visibility, approved owner, exact listed
+version and attached source before the script reports submitted-for-review. No
+code enables or disables the listing. Mozilla review of the new version decides
+when it reaches users; the previous public version stays available meanwhile.
 
-Before public enabling, the approved account owner must:
+The privacy policy and screenshots are listing-level Developer Hub settings, not
+per-version CLI work, and are not a release gate. Keep them current:
 
-1. Open the existing CLI-created Shortener Companion in Developer Hub, not Submit
-   a New Add-on. Verify the stable GUID, exact version, display name Aditya,
-   developer-disabled state, attached source, reviewer instructions, approved
-   listing copy and all-rights-reserved license. Do not invent a contact email.
+1. Open the existing Shortener Companion in Developer Hub, not Submit a New
+   Add-on. Verify the stable GUID, exact version, display name Aditya, attached
+   source, reviewer instructions, approved listing copy and all-rights-reserved
+   license. Do not invent a contact email.
 2. In **Manage Authors & License**, select **This add-on has a privacy
    policy** and paste the complete `listing/privacy-policy.txt` into **Privacy
-   Policy**. Save, reopen and compare the saved text with that file, not merely a
-   policy URL. Use **Save Changes**, then reopen the policy form to verify it.
+   Policy**. Use **Save Changes**, then reopen the policy form and compare the
+   saved text with that file, not merely a policy URL. The public listing
+   reported no privacy policy when 0.1.10 was prepared.
 3. On **Edit Product Page**, use **Edit** in **Add-on Media** and **Add a Screenshot...**.
    Upload **popup.png first,
    settings.png second**, both 1280x800 PNGs. Set the English captions to the exact
@@ -211,14 +224,11 @@ Before public enabling, the approved account owner must:
    Reopen the page to verify both images, captions and order. These are approved
    real captures; the popup address is visibly redacted. Do not substitute fixture
    screenshots or claim server recompression preserves the uploaded PNG hashes.
-4. Only after those saved values and version/source details are verified, use the
-   existing listing enable control in **Manage Status & Versions**. Keep any
-   Mozilla-disabled or rejected record stopped for review; do not attempt to
-   override it. Verify the enabled state and review outcome, and then the exact
-   version on the anonymous public listing before announcing publication.
+4. Keep any Mozilla-disabled or rejected version stopped for review; do not
+   attempt to override it. Verify the review outcome and then the exact version on
+   the anonymous public listing before announcing the update.
 
-These manual operations are required, not reported as CI-completed policy/media
-work. Metadata requests the hold; the readback establishes whether it took effect.
+These manual operations are not reported as CI-completed policy/media work.
 See the pinned provider templates and current Developer Hub labels if navigation
 changes. No API keys or account data need to be copied into chat.
 
@@ -282,7 +292,7 @@ rechecks the receipt and downloads the accepted artifacts from the same run.
 Every write is owned by the official CLI. It has no upload/create/source write
 retry loop; validation GET polling is not a write retry. The wrapper invokes the
 CLI once. An error, output overflow, child timeout, source failure or incomplete
-held readback stops for reconciliation. Workflow attempt 2 remains forbidden;
+submitted readback stops for reconciliation. Workflow attempt 2 remains forbidden;
 there is no manual signing bypass. Official upload cache files created during an
 attempt are not permission to resume and are never seeded into a fresh source
 directory. Preserve useful IDs privately, not in public source control.
@@ -324,9 +334,9 @@ and headed Firefox, in run
 https://github.com/PilleyeBot/shortener/actions/runs/44406195313 . That successful
 main run establishes the repair, not acceptance of new release bytes. **0.1.8**
 is already public on AMO; its tag is never resubmitted. The current
-candidate **0.1.9** requires a parent-reviewed `extension-v0.1.9` tag and fresh
+candidate **0.1.10** requires a parent-reviewed `extension-v0.1.10` tag and fresh
 same-run native/reviewer receipts with attempt-one admission.
-The failed 0.1.5, 0.1.6 and 0.1.7 tags and the released 0.1.8 tag remain
+The failed 0.1.5, 0.1.6, 0.1.7 and 0.1.9 tags and the released 0.1.8 tag remain
 immutable; do not rerun or move them.
 The deleted GUID is permanently reserved; there is no old-install update path.
 These observations are not global absence

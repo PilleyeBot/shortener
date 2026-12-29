@@ -11,26 +11,35 @@ export function cliEnvironment(env) {
   return Object.fromEntries(["PATH", "HOME", "TMPDIR", "WEB_EXT_API_KEY", "WEB_EXT_API_SECRET"].filter(key => env[key] !== undefined).map(key => [key,env[key]]));
 }
 
-export async function assertFreshListing(get, { guid, version }, onPhase = () => {}) {
+// Update transaction: the listing already exists (0.1.8 is public). Require the
+// exact owned listing and an unused version; never create or take over a listing.
+export async function assertListingUpdate(get, { guid, version }, onPhase = () => {}) {
   if (guid !== "shortener-companion-v2@shortener.invalid")
-    throw new Error("New-listing transaction requires the current stable GUID; no authenticated IO");
+    throw new Error("Listing update requires the current stable GUID; no authenticated IO");
   onPhase("publisher-profile");
   const profile = await get("accounts/profile/");
   admitPublisher(profile);
   onPhase("exact-guid-and-version");
   const base = `addons/addon/${encodeURIComponent(guid)}/`;
-  if (await get(`${base}versions/${encodeURIComponent(version)}/`,true)) throw new Error("Version exists; stop without CLI invocation");
-  if (await get(base,true)) throw new Error("GUID exists; new-listing transaction cannot update or take over a listing");
-  return profile.id;
+  const addon = await get(base, true);
+  if (!addon) throw new Error("GUID absent; update transaction cannot create a listing");
+  if (addon.guid !== guid) throw new Error("GUID identity mismatch; no writes performed");
+  if (!Array.isArray(addon.authors)) throw new Error("Unexpected add-on schema; no writes performed");
+  if (!addon.authors.some(a => a?.id === profile.id && a.name === "Aditya")) throw new Error("GUID ownership mismatch; no writes performed");
+  if (typeof addon.is_disabled !== "boolean") throw new Error("Unexpected add-on state; no writes performed");
+  if (await get(`${base}versions/${encodeURIComponent(version)}/`, true)) throw new Error("Version exists; stop without CLI invocation");
+  return { publisherId: profile.id, listingDisabled: addon.is_disabled };
 }
 
-export async function assertHeldSubmission(get, { guid, version, publisherId }) {
+// Metadata carries no is_disabled, so the official PUT must leave listing visibility
+// exactly as observed in preflight; the new version goes to Mozilla review.
+export async function assertSubmittedUpdate(get, { guid, version, publisherId, listingDisabled }) {
   const base = `addons/addon/${encodeURIComponent(guid)}/`;
   const addon = await get(base);
   const observed = await get(`${base}versions/${encodeURIComponent(version)}/`);
-  if (addon?.guid !== guid || addon.is_disabled !== true || !addon.authors?.some(a => a.id === publisherId && a.name === "Aditya") ||
+  if (addon?.guid !== guid || addon.is_disabled !== listingDisabled || !addon.authors?.some(a => a.id === publisherId && a.name === "Aditya") ||
       observed?.version !== version || observed.channel !== "listed" || typeof observed.source !== "string" || !observed.source)
-    throw new Error("Official CLI returned but held listing/source readback is incomplete; inspect Developer Hub, do not retry");
+    throw new Error("Official CLI returned but submitted listing/source readback is incomplete; inspect Developer Hub, do not retry");
 }
 
 export function verifySubmissionTree(cwd) {

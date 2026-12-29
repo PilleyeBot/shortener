@@ -19,7 +19,7 @@ test("approved privacy and actual PNG screenshots remain exact, public and bundl
   execFileSync("python3",["scripts/source-bundle.py"],{cwd:root});
   const archived=JSON.parse(execFileSync("python3",["-c",'import zipfile,json; z=zipfile.ZipFile("dist/firefox-source.zip"); print(json.dumps({"listing":[p for p in z.namelist() if p.startswith("extension/listing/")],"policy":z.read("extension/listing/privacy-policy.txt").decode(),"metadata":json.loads(z.read("extension/amo-metadata.json"))}))'],{cwd:root,encoding:"utf8"}));
   assert.deepEqual(archived.listing.sort(),["extension/listing/assets.json","extension/listing/popup.png","extension/listing/privacy-policy.txt","extension/listing/settings.png"].sort());
-  assert.equal(archived.policy,policy);assert.equal(archived.metadata.is_disabled,true);assert.equal(archived.metadata.privacy_policy,undefined);
+  assert.equal(archived.policy,policy);assert.equal("is_disabled" in archived.metadata,false);assert.equal(archived.metadata.privacy_policy,undefined);
   const fullDoc=execFileSync("python3",["-c",'import zipfile; print(zipfile.ZipFile("dist/firefox-source.zip").read("extension/FIREFOX-PUBLICATION.md").decode(),end="")'],{cwd:root,encoding:"utf8"});
   assert.equal(fullDoc,readFileSync(new URL("FIREFOX-PUBLICATION.md",root),"utf8"));
   assert.match(fullDoc,/## Self-hosted reviewer setup/);
@@ -30,7 +30,7 @@ test("approved privacy and actual PNG screenshots remain exact, public and bundl
 test("custom write adapter is removed; release entrypoint delegates once to official CLI",()=>{
   assert.equal(existsSync(new URL("scripts/amo-listing.mjs",root)),false);
   const entry=readFileSync(new URL("scripts/submit-firefox.mjs",root),"utf8");
-  assert.match(entry,/releaseContext\(\)/);assert.match(entry,/assertFreshListing/);assert.match(entry,/verifySubmissionTree/);
+  assert.match(entry,/releaseContext\(\)/);assert.match(entry,/assertListingUpdate/);assert.match(entry,/verifySubmissionTree/);
   assert.equal((entry.match(/await runWebExtSign\(\)/gu)||[]).length,1);
   assert.doesNotMatch(entry,/submitListed|fetch\(|is_disabled: false|"POST"|"PUT"|"PATCH"/u);
 });

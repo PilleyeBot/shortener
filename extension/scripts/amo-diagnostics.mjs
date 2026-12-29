@@ -21,9 +21,9 @@ const localFailures = new Map([
   ["Inconsistent upload inventory counts; no writes performed", "upload_counts_inconsistent"],
   ["Selected upload identity mismatch; no writes performed", "selected_upload_mismatch"],
   ["Version exists; stop without CLI invocation", "existing_version"],
-  ["GUID exists; new-listing transaction cannot update or take over a listing", "existing_guid"],
-  ["New-listing transaction requires the current stable GUID; no authenticated IO", "guid_not_admitted"],
-  ["Official CLI returned but held listing/source readback is incomplete; inspect Developer Hub, do not retry", "held_readback_incomplete"],
+  ["GUID absent; update transaction cannot create a listing", "missing_guid"],
+  ["Listing update requires the current stable GUID; no authenticated IO", "guid_not_admitted"],
+  ["Official CLI returned but submitted listing/source readback is incomplete; inspect Developer Hub, do not retry", "submitted_readback_incomplete"],
 ]);
 
 class PublisherAdmissionError extends Error {

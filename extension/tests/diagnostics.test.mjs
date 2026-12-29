@@ -26,9 +26,9 @@ const scenarios = [
 ];
 
 const runs = scenarios.map(scenario => ["reconcile", ...scenario]).concat(
-  scenarios.filter(([name]) => ["name", "id", "transport", "http", "body"].includes(name)).map(scenario => ["submit", ...scenario]),
-  [["submit", "existing-version", { existing: {} }, "existing_version", "exact-guid-and-version"],
-   ["submit", "existing-guid", { addon: {} }, "existing_guid", "exact-guid-and-version"]],
+  scenarios.filter(([name]) => ["name", "id", "owner", "guid", "addon-schema", "state", "transport", "http", "body"].includes(name)).map(scenario => ["submit", ...scenario]),
+  [["submit", "existing-version", { addon: owned, existing: {} }, "existing_version", "exact-guid-and-version"],
+   ["submit", "missing-guid", { addon: null }, "missing_guid", "exact-guid-and-version"]],
 );
 for (const [entry, name, change, failureCode, phase, publisherChecks] of runs) test(`actual ${entry} CLI classifies ${name} without leaking provider values`, () => {
   const dir = mkdtempSync(join(tmpdir(), "amo-diagnostic-"));
